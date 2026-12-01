@@ -556,6 +556,13 @@ h3 {
     justify-self: start;
 }
 
+.package-form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 .question-editor {
     grid-column: 1 / -1;
     display: grid;

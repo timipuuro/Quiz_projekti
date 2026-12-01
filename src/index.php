@@ -18,10 +18,10 @@ session_start();
             <div class="hero-content">
                 <h1 id="hero-title">Tietovisoja<br><span>Kysymyspaketteja</span></h1>
                 <p class="hero-copy">Onko tylsää? Haasta itseäsi tekemällä alla olevia kysymyspaketteja.</p>
-                <? if (empty($_SESSION['kayttaja_id'])): ?>
+                <?php if (empty($_SESSION['kayttaja_id'])): ?>
                     
                 <br> <p class="hero-copya"> (Varmista, että olet sisäänkirjautunut tai jos ei ole tiliä. Rekisteröidy.)</p>
-                <? endif; ?>
+                <?php endif; ?>
                 
             </div>
             <div class="hero-art" aria-hidden="true">
@@ -33,7 +33,7 @@ session_start();
         </section>
 
      <?php if (strtolower((string)($_SESSION['rooli'] ?? '')) === 'opettaja'): ?>
-            <?php include "ohjauspaneeli.php"; ?>
+            <?php include "paneeli.php"; ?>
         <?php endif; ?>
         <section class="topics section-wrap" id="tietovisat" aria-labelledby="topics-title">
             <div class="section-heading">

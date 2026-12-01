@@ -4,19 +4,20 @@ require_once "tietokanta.php";
 
 session_start();
 
-$teacherActions = ['omat_paketit', 'luo_paketti', 'vaihda_julkisuus', 'poista_paketti'];
+$teacherActions = ['omat_paketit', 'hae_paketti', 'luo_paketti', 'muokkaa_paketti', 'vaihda_julkisuus', 'poista_paketti'];
 $action = $_GET['action'] ?? '';
 
 if (in_array($action, $teacherActions, true)) {
     header('Content-Type: application/json; charset=utf-8');
 
     try {
-        $opettajaId = haeOpettajaId($conn);
-        if ($opettajaId === null) {
+        $opettaja = haeKirjautunutKayttaja($conn);
+        if ($opettaja === null || ($opettaja['rooli'] ?? '') !== 'opettaja') {
             http_response_code(403);
             echo json_encode(['virhe' => 'Vain opettaja voi hallita kysymyspaketteja.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
+        $opettajaId = (int)$opettaja['id'];
 
         if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'omat_paketit') {
             if (!isset($_SESSION['csrf_token'])) {
@@ -40,6 +41,66 @@ if (in_array($action, $teacherActions, true)) {
                 'packages' => $stmt->fetchAll(),
                 'aihealueet' => $aihealueet,
                 'csrf_token' => $_SESSION['csrf_token']
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'hae_paketti') {
+            $pakettiId = (int)($_GET['paketti_id'] ?? 0);
+            if ($pakettiId <= 0) {
+                http_response_code(400);
+                echo json_encode(['virhe' => 'Virheellinen kysymyspaketin tunniste.'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
+            $packageStmt = $conn->prepare(
+                'SELECT id, aihealue_id, nimi, kuvaus, julkaistu
+                 FROM kysymyspaketti
+                 WHERE id = ? AND opettaja_id = ?'
+            );
+            $packageStmt->execute([$pakettiId, $opettajaId]);
+            $package = $packageStmt->fetch();
+            if (!$package) {
+                http_response_code(404);
+                echo json_encode(['virhe' => 'Kysymyspakettia ei löydy tai se ei ole sinun.'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
+            $questionStmt = $conn->prepare(
+                'SELECT id, teksti, selite
+                 FROM kysymys
+                 WHERE paketti_id = ?
+                 ORDER BY jarjestys, id'
+            );
+            $questionStmt->execute([$pakettiId]);
+            $questions = [];
+            $optionStmt = $conn->prepare(
+                'SELECT teksti, on_oikea
+                 FROM vastausvaihtoehto
+                 WHERE kysymys_id = ?
+                 ORDER BY id'
+            );
+            foreach ($questionStmt->fetchAll() as $question) {
+                $optionStmt->execute([(int)$question['id']]);
+                $options = $optionStmt->fetchAll();
+                $correctIndex = null;
+                foreach ($options as $index => $option) {
+                    if ((int)$option['on_oikea'] === 1) {
+                        $correctIndex = $index;
+                        break;
+                    }
+                }
+                $questions[] = [
+                    'teksti' => $question['teksti'],
+                    'selite' => $question['selite'],
+                    'vaihtoehdot' => array_column($options, 'teksti'),
+                    'oikea_indeksi' => $correctIndex
+                ];
+            }
+
+            echo json_encode([
+                'package' => $package,
+                'questions' => $questions
             ], JSON_UNESCAPED_UNICODE);
             exit;
         }
@@ -173,6 +234,116 @@ if (in_array($action, $teacherActions, true)) {
             $conn->commit();
             http_response_code(201);
             echo json_encode(['id' => $pakettiId], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'muokkaa_paketti') {
+            $pakettiId = (int)($_POST['paketti_id'] ?? 0);
+            $nimi = trim((string)($_POST['nimi'] ?? ''));
+            $kuvaus = trim((string)($_POST['kuvaus'] ?? ''));
+            $aihealueId = (int)($_POST['aihealue_id'] ?? 0);
+            $julkaistu = isset($_POST['julkaistu']) ? 1 : 0;
+            $kysymykset = json_decode((string)($_POST['kysymykset'] ?? '[]'), true);
+
+            if ($pakettiId <= 0) {
+                http_response_code(400);
+                echo json_encode(['virhe' => 'Virheellinen kysymyspaketin tunniste.'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+            if ($nimi === '' || preg_match('/\A.{1,150}\z/us', $nimi) !== 1) {
+                http_response_code(400);
+                echo json_encode(['virhe' => 'Anna paketin nimi (enintään 150 merkkiä).'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+            if ($aihealueId > 0) {
+                $topicStmt = $conn->prepare('SELECT id FROM aihealue WHERE id = ?');
+                $topicStmt->execute([$aihealueId]);
+                if (!$topicStmt->fetch()) {
+                    http_response_code(400);
+                    echo json_encode(['virhe' => 'Valittua aihealuetta ei löydy.'], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+            } else {
+                $aihealueId = null;
+            }
+            if (!is_array($kysymykset) || count($kysymykset) === 0 || count($kysymykset) > 50) {
+                http_response_code(400);
+                echo json_encode(['virhe' => 'Paketissa on oltava 1–50 kysymystä.'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
+            foreach ($kysymykset as $kysymys) {
+                $teksti = trim((string)($kysymys['teksti'] ?? ''));
+                $selite = isset($kysymys['selite']) ? trim((string)$kysymys['selite']) : '';
+                $vaihtoehdot = $kysymys['vaihtoehdot'] ?? null;
+                $oikeaIndeksi = $kysymys['oikea_indeksi'] ?? null;
+
+                if ($teksti === '' || preg_match('/\A.{1,500}\z/us', $teksti) !== 1) {
+                    http_response_code(400);
+                    echo json_encode(['virhe' => 'Jokaisella kysymyksellä on oltava teksti (enintään 500 merkkiä).'], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+                if ($selite !== '' && preg_match('/\A.{0,1000}\z/us', $selite) !== 1) {
+                    http_response_code(400);
+                    echo json_encode(['virhe' => 'Kysymyksen selite voi olla enintään 1000 merkkiä.'], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+                if (!is_array($vaihtoehdot) || count($vaihtoehdot) !== 4) {
+                    http_response_code(400);
+                    echo json_encode(['virhe' => 'Jokaisella kysymyksellä on oltava neljä vastausvaihtoehtoa.'], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+                foreach ($vaihtoehdot as $vaihtoehto) {
+                    $vaihtoehto = trim((string)$vaihtoehto);
+                    if ($vaihtoehto === '' || preg_match('/\A.{1,300}\z/us', $vaihtoehto) !== 1) {
+                        http_response_code(400);
+                        echo json_encode(['virhe' => 'Jokaisella vastausvaihtoehdolla on oltava teksti (enintään 300 merkkiä).'], JSON_UNESCAPED_UNICODE);
+                        exit;
+                    }
+                }
+                if (!is_int($oikeaIndeksi) || $oikeaIndeksi < 0 || $oikeaIndeksi > 3) {
+                    http_response_code(400);
+                    echo json_encode(['virhe' => 'Valitse jokaiselle kysymykselle oikea vastausvaihtoehto.'], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+            }
+
+            $conn->beginTransaction();
+            $packageStmt = $conn->prepare(
+                'UPDATE kysymyspaketti
+                 SET aihealue_id = ?, nimi = ?, kuvaus = ?, julkaistu = ?
+                 WHERE id = ? AND opettaja_id = ?'
+            );
+            $packageStmt->execute([$aihealueId, $nimi, $kuvaus !== '' ? $kuvaus : null, $julkaistu, $pakettiId, $opettajaId]);
+            if ($packageStmt->rowCount() === 0) {
+                $existsStmt = $conn->prepare('SELECT id FROM kysymyspaketti WHERE id = ? AND opettaja_id = ?');
+                $existsStmt->execute([$pakettiId, $opettajaId]);
+                if (!$existsStmt->fetch()) {
+                    $conn->rollBack();
+                    http_response_code(404);
+                    echo json_encode(['virhe' => 'Kysymyspakettia ei löydy tai se ei ole sinun.'], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+            }
+
+            $deleteStmt = $conn->prepare('DELETE FROM kysymys WHERE paketti_id = ?');
+            $deleteStmt->execute([$pakettiId]);
+
+            $questionStmt = $conn->prepare('INSERT INTO kysymys (paketti_id, teksti, selite, jarjestys) VALUES (?, ?, ?, ?)');
+            $optionStmt = $conn->prepare('INSERT INTO vastausvaihtoehto (kysymys_id, teksti, on_oikea) VALUES (?, ?, ?)');
+            foreach ($kysymykset as $jarjestys => $kysymys) {
+                $teksti = trim((string)$kysymys['teksti']);
+                $selite = trim((string)($kysymys['selite'] ?? ''));
+                $oikeaIndeksi = (int)$kysymys['oikea_indeksi'];
+                $questionStmt->execute([$pakettiId, $teksti, $selite !== '' ? $selite : null, $jarjestys + 1]);
+                $kysymysId = (int)$conn->lastInsertId();
+                foreach ($kysymys['vaihtoehdot'] as $vaihtoehtoIndeksi => $vaihtoehto) {
+                    $optionStmt->execute([$kysymysId, trim((string)$vaihtoehto), $vaihtoehtoIndeksi === $oikeaIndeksi ? 1 : 0]);
+                }
+            }
+
+            $conn->commit();
+            echo json_encode(['id' => $pakettiId, 'viesti' => 'Kysymyspaketti päivitettiin.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
 
