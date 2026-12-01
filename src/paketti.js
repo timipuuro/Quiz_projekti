@@ -179,4 +179,5 @@ function hakutyhjennys(){
     packageSearchRequestId++;
     document.getElementById("paketti-haku-kenttä").value="";
     document.getElementById("haku-paketti").innerHTML="";
+    return loadIndexPackages();
 }
