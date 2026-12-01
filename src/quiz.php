@@ -42,6 +42,9 @@ require_once "tietokanta.php";
 <div class="package-container" id="package-container">
     <h1>Valitse kysymyspaketti</h1>
     <div class="package-list" id="package-list"></div>
+    <?php
+    include "header1.php";
+    ?>
 </div>
 
 <div class="game-quiz-container" id="game-quiz-container" style="display: none;">

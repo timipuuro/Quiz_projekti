@@ -1,6 +1,9 @@
 :root{
     --surface: #46344d;
     --surface-raised: #ffffff;
+    --text: #ffffff;
+    --border: #5f5e5e;
+    --background: #808080;
 }
 *{
     margin: 0;
@@ -254,6 +257,46 @@ input[type=radio]:checked ~ .option {
 }
 .modal-button-container button:hover{
     background-color: rgb(83, 82, 82);
+}
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.nav-link {
+    color: #c5c4c9;
+    transition: color 160ms ease;
+}
+
+.nav-link:hover,
+.text-link:hover {
+    color: var(--accent);
+}
+
+.nav-cta {
+    padding: 11px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color:#2b3035;
+    transition: border-color 160ms ease, background 160ms ease;
+    color:rgb(230, 186, 255);
+}
+
+.nav-cta:hover {
+    border-color: var(--accent);
+    background: #6a3580;
+}
+
+.nav-cta span,
+.button-primary span {
+    margin-left: 8px;
+}
+
+.nav-user {
+    color: var(--muted);
 }
 
 @media(min-width : 300px) and (max-width : 350px){
