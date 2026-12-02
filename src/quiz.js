@@ -30,11 +30,24 @@ async function loadPackages() {
             const button = document.createElement("button")
             button.type = "button"
             button.className = "package-card"
+            const attemptQuestionCount = Math.min(Number(quizPackage.kysymys_maara), 10)
+            let statusHtml = ""
+            if (quizPackage.lapaisytty) {
+                statusHtml += '<p class="package-status package-status-complete">Tehty</p>'
+            }
+            if (quizPackage.viimeisin_pisteet !== null) {
+                const percent = attemptQuestionCount > 0
+                    ? Math.round((Number(quizPackage.viimeisin_pisteet) / attemptQuestionCount) * 100)
+                    : 0
+                statusHtml +=
+                    `<p class="package-status package-status-latest">Viimeisin suoritus: ${escapeHtml(percent)}% (${escapeHtml(quizPackage.viimeisin_pisteet)}/${escapeHtml(attemptQuestionCount)})</p>`
+            }
             button.innerHTML =
                 `<h2>${escapeHtml(quizPackage.nimi)}</h2>` +
                 `<p>${escapeHtml(quizPackage.aihealue || "Ei aihealuetta")}</p>` +
                 `<p>${escapeHtml(quizPackage.kuvaus || "")}</p>` +
-                `<p>Kysymyksiä: ${Number(quizPackage.kysymys_maara)}</p>`
+                `<p>Kysymyksiä: ${Number(quizPackage.kysymys_maara)}</p>` +
+                statusHtml
             button.addEventListener("click", () => startPackage(Number(quizPackage.id)))
             packageList.appendChild(button)
         })
@@ -69,6 +82,7 @@ function resetQuizState() {
     playerScore = 0
     wrongAttempt = 0
     indexNumber = 0
+    attemptSaveStarted = false
     shuffledQuestions = []
     questions = []
     questionLimit = 10
@@ -125,6 +139,7 @@ let questionNumber = 1 //holds the current question number
 let playerScore = 0  //holds the player score
 let wrongAttempt = 0 //amount of wrong answers picked by player
 let indexNumber = 0 //will be used in displaying next question
+let attemptSaveStarted = false
 
 // function for displaying next question in the array to dom
 //also handles displaying players and quiz information to dom
@@ -232,7 +247,11 @@ function unCheckRadioButtons() {
 }
 
 // function for when all questions being answered
-function handleEndGame() {
+async function handleEndGame() {
+    if (!attemptSaveStarted) {
+        attemptSaveStarted = true
+        await saveAttempt(playerScore)
+    }
     let remark = null
     let remarkColor = null
     const questionCount = shuffledQuestions.length
@@ -274,6 +293,28 @@ function closeScoreModal() {
 //function to close warning modal
 function closeOptionModal() {
     document.getElementById('option-modal').style.display = "none"
+}
+
+async function saveAttempt(score) {
+    if (!selectedPackageId) return
+
+    try {
+        const response = await fetch("api.php?action=tallenna_suoritus", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                paketti_id: selectedPackageId,
+                pisteet: score,
+                kysymys_maara: shuffledQuestions.length
+            })
+        })
+        if (!response.ok) {
+            const data = await response.json().catch(() => null)
+            throw new Error(data && data.virhe ? data.virhe : "Suoritusta ei voitu tallentaa.")
+        }
+    } catch (error) {
+        console.error(error)
+    }
 }
 
 loadPackages()

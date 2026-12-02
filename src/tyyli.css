@@ -519,6 +519,20 @@ h3 {
     line-height: 1.6;
 }
 
+.topic-card .package-status {
+    max-width: none;
+    margin-top: 8px;
+    font-weight: 700;
+}
+
+.topic-card .package-status-complete {
+    color: #2d8a55;
+}
+
+.topic-card .package-status-latest {
+    color: #6651a5;
+}
+
 .teacher-panel {
     margin-bottom: 48px;
     padding: 32px;

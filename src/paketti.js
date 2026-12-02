@@ -38,12 +38,27 @@ async function loadIndexPackages() {
         function createPackageCard(quizPackage) {
             const link = document.createElement("a");
             link.href = `quiz.php?paketti_id=${encodeURIComponent(quizPackage.id)}`;
+            let statusHtml = "";
+            if (quizPackage.lapaisytty) {
+                statusHtml =
+                    `<p class="package-status package-status-complete">Tehty</p>`;
+            }
+            if (quizPackage.viimeisin_pisteet !== null) {
+                const questionCount = Number(quizPackage.kysymys_maara);
+                const attemptQuestionCount = Math.min(questionCount, 10);
+                const percent = attemptQuestionCount > 0
+                    ? Math.round((Number(quizPackage.viimeisin_pisteet) / attemptQuestionCount) * 100)
+                    : 0;
+                statusHtml +=
+                    `<p class="package-status package-status-latest">Viimeisin suoritus: ${escapePackageHtml(percent)}% (${escapePackageHtml(quizPackage.viimeisin_pisteet)}/${escapePackageHtml(attemptQuestionCount)})</p>`;
+            }
             link.innerHTML =
                 `<article class="topic-card">
                     <span class="topic-icon topic-icon-purple" aria-hidden="true">✦</span>
                     <h3>${escapePackageHtml(quizPackage.nimi)}</h3>
                     <p>${escapePackageHtml(quizPackage.kuvaus || quizPackage.aihealue || "")}</p>
                     <p>${Number(quizPackage.kysymys_maara)} kysymystä</p>
+                    ${statusHtml}
                     <span class="topic-arrow" aria-hidden="true">↗</span>
                 </article>`;
             return link;
