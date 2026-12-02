@@ -247,15 +247,121 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'paketit
              ORDER BY kp.nimi'
         );
         $stmt->execute();
+        $packages = $stmt->fetchAll();
+        $kayttajaId = (int)($_SESSION['kayttaja_id'] ?? 0);
+
+        foreach ($packages as &$package) {
+            $package['lapaisytty'] = false;
+            $package['viimeisin_pisteet'] = null;
+            $package['viimeisin_alkoi'] = null;
+
+            if ($kayttajaId > 0) {
+                $attemptStmt = $conn->prepare(
+                    'SELECT pisteet, alkoi
+                     FROM pelikerta
+                     WHERE kayttaja_id = ? AND paketti_id = ?
+                     ORDER BY alkoi DESC, id DESC'
+                );
+                $attemptStmt->execute([$kayttajaId, (int)$package['id']]);
+                $attempts = $attemptStmt->fetchAll();
+
+                if (!empty($attempts)) {
+                    $package['viimeisin_pisteet'] = (int)$attempts[0]['pisteet'];
+                    $package['viimeisin_alkoi'] = $attempts[0]['alkoi'];
+                }
+
+                $questionCount = (int)$package['kysymys_maara'];
+                $attemptQuestionCount = min($questionCount, 10);
+                $passLimit = $attemptQuestionCount === 0 ? 0 : (int)ceil($attemptQuestionCount * 0.7);
+                foreach ($attempts as $attempt) {
+                    if ((int)$attempt['pisteet'] >= $passLimit && $attemptQuestionCount > 0) {
+                        $package['lapaisytty'] = true;
+                        break;
+                    }
+                }
+            }
+        }
+        unset($package);
 
         echo json_encode(
-            ['packages' => $stmt->fetchAll()],
+            ['packages' => $packages],
             JSON_UNESCAPED_UNICODE
         );
     } catch (Throwable $e) {
         http_response_code(500);
         error_log($e->getMessage());
         echo json_encode(['virhe' => 'Kysymyspaketteja ei voitu hakea.'], JSON_UNESCAPED_UNICODE);
+    }
+
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_GET['action'] ?? '') === 'tallenna_suoritus') {
+    header('Content-Type: application/json; charset=utf-8');
+
+    $kayttajaId = (int)($_SESSION['kayttaja_id'] ?? 0);
+    if ($kayttajaId <= 0) {
+        http_response_code(401);
+        echo json_encode(['virhe' => 'Kirjaudu sisaan tallentaaksesi suorituksen.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $body = json_decode((string)file_get_contents('php://input'), true);
+    if (!is_array($body)) {
+        $body = $_POST;
+    }
+
+    $pakettiId = (int)($body['paketti_id'] ?? 0);
+    $pisteet = (int)($body['pisteet'] ?? -1);
+    $suoritusKysymysMaara = (int)($body['kysymys_maara'] ?? 0);
+
+    try {
+        $packageStmt = $conn->prepare(
+            'SELECT COUNT(DISTINCT k.id) AS kysymys_maara
+             FROM kysymyspaketti kp
+             LEFT JOIN kysymys k ON k.paketti_id = kp.id
+             WHERE kp.id = ? AND kp.julkaistu = 1
+             GROUP BY kp.id'
+        );
+        $packageStmt->execute([$pakettiId]);
+        $package = $packageStmt->fetch();
+
+        if (!$package) {
+            http_response_code(404);
+            echo json_encode(['virhe' => 'Julkaistua kysymyspakettia ei loydy.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $questionCount = (int)$package['kysymys_maara'];
+        $expectedAttemptCount = min($questionCount, 10);
+        if (
+            $questionCount === 0
+            || $suoritusKysymysMaara !== $expectedAttemptCount
+            || $pisteet < 0
+            || $pisteet > $expectedAttemptCount
+        ) {
+            http_response_code(400);
+            echo json_encode(['virhe' => 'Suorituksen pisteet ovat virheelliset.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $attemptStmt = $conn->prepare(
+            'INSERT INTO pelikerta (kayttaja_id, paketti_id, pisteet)
+             VALUES (?, ?, ?)'
+        );
+        $attemptStmt->execute([$kayttajaId, $pakettiId, $pisteet]);
+
+        $passLimit = (int)ceil($expectedAttemptCount * 0.7);
+        echo json_encode([
+            'tallennettu' => true,
+            'lapaisytty' => $pisteet >= $passLimit,
+            'pisteet' => $pisteet,
+            'kysymys_maara' => $questionCount
+        ], JSON_UNESCAPED_UNICODE);
+    } catch (Throwable $e) {
+        http_response_code(500);
+        error_log($e->getMessage());
+        echo json_encode(['virhe' => 'Suoritusta ei voitu tallentaa.'], JSON_UNESCAPED_UNICODE);
     }
 
     exit;
