@@ -1,3 +1,20 @@
+<?php
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+?>
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ohjauspaneeli</title>
+    <link rel="stylesheet" href="tyyli.css">
+</head>
+<body>
+    <?php include "header2.php"; ?>
+
+    <main>
 <section class="teacher-panel section-wrap" aria-labelledby="teacher-panel-title">
     <div class="section-heading">
         <div>
@@ -270,3 +287,5 @@
         loadPackages();
     })();
 </script>
+</main>
+</body>
