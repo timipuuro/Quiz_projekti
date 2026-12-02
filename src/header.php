@@ -6,7 +6,6 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 <header class="site-header">
     <a class="brand" href="index.php"> Kysymyspaketteja</a>
     <nav class="nav" aria-label="Päänavigaatio">
-        <a class="nav-link" href="index.php">Etusivu</a>
         <?php if (!empty($_SESSION['kayttaja_id'])): ?>
             <span class="nav-user"><?= htmlspecialchars($_SESSION['nimi'] ?? 'Käyttäjä') ?></span>
             <a class="nav-cta" href="ulos.php">Kirjaudu ulos <span aria-hidden="true">→</span></a>

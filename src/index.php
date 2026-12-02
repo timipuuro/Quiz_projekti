@@ -33,7 +33,12 @@ session_start();
         </section>
 
         <?php if (strtolower((string)($_SESSION['rooli'] ?? '')) === 'opettaja'): ?>
-            <?php include "ohjauspaneeli.php"; ?>
+            <section class="cta" aria-labelledby="cta-title">
+                <div class="cta-content">
+                    <h2 id="cta-title">Luo uusi kysymyspaketti</h2>
+                    <p class="cta-copy">Opettajalla on kyky luoda kysymyspaketteja, mene kokeilemaan.</p>
+                    <a class="button button-primary" href="ohjauspaneeli.php">Luo paketti</a>
+                </div>
         <?php endif; ?>
         <section class="topics section-wrap" id="tietovisat" aria-labelledby="topics-title">
             <div class="section-heading">
