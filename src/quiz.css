@@ -4,6 +4,7 @@
     --text: #ffffff;
     --border: #5f5e5e;
     --background: #808080;
+    --tausta: #CC317F;
 }
 *{
     margin: 0;
@@ -30,7 +31,7 @@ main{
     align-items: center;
     background-color: rgb(24, 79, 124);
     background: url('../assets/background_image.jpg');
-    background: linear-gradient(110deg, var(--surface), #370344);
+    background: linear-gradient(110deg, var(--tausta), #3B164B);
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
@@ -55,24 +56,35 @@ main{
     align-items: center;
     gap: 1.5rem;
     color: rgb(230, 186, 255);
+
+    
 }
 
 .package-list{
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
 }
 
 .package-card{
+    width: 100%;
+    flex: 1 1 0;
     min-height: 10rem;
     padding: 1.25rem;
-    border: 2px solid darkgray;
-    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
     background-color: #2b3035;
     color: rgb(167, 176, 196);
-    text-align: left;
+    font: inherit;
     cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+
+}
+
+.package-container > h1{
+    width: 100%;
+    text-align: center;
 }
 
 .package-card h2{
@@ -81,7 +93,7 @@ main{
 }
 
 .package-card p{
-    margin-top: 0.35rem;
+    margin-top: 0.15rem;
 }
 
 .package-card:hover,
@@ -300,10 +312,6 @@ input[type=radio]:checked ~ .option {
 }
 
 @media(min-width : 300px) and (max-width : 350px){
-    .package-list{
-        grid-template-columns: 1fr;
-    }
-
     .game-quiz-container{
         width: 90%;
         height: 80vh;
@@ -337,6 +345,10 @@ input[type=radio]:checked ~ .option {
 }
 
 @media(min-width : 350px) and (max-width : 700px){
+   .package-list{
+       flex-direction: column;
+    }
+
    .game-quiz-container{
        width: 90%;
        height: 80vh;

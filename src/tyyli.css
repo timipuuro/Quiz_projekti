@@ -1,12 +1,14 @@
 :root {
     color-scheme: dark;
     --background:#1d1c1d;
-    --surface: #2d2231;
+    --surface: #682747;
     --surface-raised: #31143d;
     --text: #f4f2ee;
     --muted: #9b9ba3;
-    --accent: #7c4594;
+    --accent: #b46a94;
     --border: #b8b8b8;
+    --tausta: #CC317F;
+    --button-background: #a02a65;
 }
 
 * {
@@ -20,8 +22,8 @@ html {
 body {
     min-width: 320px;
     margin: 0;
-    background: var(--background);
-    background: linear-gradient(110deg, var(--background), #370344);
+    background: var(--tausta);
+    background: linear-gradient(110deg, var(--tausta), #000000);
     color: var(--text);
     font-family: "Segoe UI", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -80,6 +82,7 @@ a {
 .nav-link:hover,
 .text-link:hover {
     color: var(--accent);
+    cursor: pointer;
 }
 
 .nav-cta {
@@ -116,7 +119,7 @@ a {
     border: 1px solid var(--border);
     border-radius: 14px;
     background: var(--surface);
-      background: linear-gradient(110deg, var(--background), #370344);
+      background: linear-gradient(110deg, #a02a65, var(--background));
 }
 
 .auth-card h1 {
@@ -273,21 +276,23 @@ h3 {
 }
 
 .button-primary {
-    background: var(--accent);
+    background: var(--button-background);
     color: #15180f;
 }
 
 .button-primary:hover {
-    background: #9551b1;
+    background: #892aa0;
 }
 
 .button-secondary {
     border-color: var(--border);
-    background: #9551b1;
+    background: #a02a65;
+    cursor: pointer;
 }
 
 .button-secondary:hover {
     border-color: #9551b1;
+    
 }
 
 .hero-note {
@@ -411,7 +416,7 @@ h3 {
 .spark-two {
     bottom: 56px;
     left: 13%;
-    color: #b7a3ff;
+    color: #ffa3f7;
     font-size: 23px;
 }
 
@@ -753,9 +758,10 @@ a:focus-visible {
     padding: 10px 16px;
     border: 0;
     border-radius: 8px;
-    background: var(--accent);
+    background: var(--button-background);
     color: #fff;
     cursor: pointer;
+    transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
 }
 
 #haku-paketti {
