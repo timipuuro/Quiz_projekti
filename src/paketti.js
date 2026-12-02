@@ -38,27 +38,30 @@ async function loadIndexPackages() {
         function createPackageCard(quizPackage) {
             const link = document.createElement("a");
             link.href = `quiz.php?paketti_id=${encodeURIComponent(quizPackage.id)}`;
-            let statusHtml = "";
-            if (quizPackage.lapaisytty) {
-                statusHtml =
-                    `<p class="package-status package-status-complete">Tehty</p>`;
-            }
+            const completionHtml = quizPackage.lapaisytty
+                ? '<span class="package-status-complete">Tehty</span>'
+                : "";
+            let latestAttemptHtml =
+                '<p class="package-status package-status-latest">Viimeisin suoritus: Ei suorituksia</p>';
             if (quizPackage.viimeisin_pisteet !== null) {
                 const questionCount = Number(quizPackage.kysymys_maara);
                 const attemptQuestionCount = Math.min(questionCount, 10);
                 const percent = attemptQuestionCount > 0
                     ? Math.round((Number(quizPackage.viimeisin_pisteet) / attemptQuestionCount) * 100)
                     : 0;
-                statusHtml +=
+                latestAttemptHtml =
                     `<p class="package-status package-status-latest">Viimeisin suoritus: ${escapePackageHtml(percent)}% (${escapePackageHtml(quizPackage.viimeisin_pisteet)}/${escapePackageHtml(attemptQuestionCount)})</p>`;
             }
             link.innerHTML =
                 `<article class="topic-card">
                     <span class="topic-icon topic-icon-purple" aria-hidden="true">✦</span>
-                    <h3>${escapePackageHtml(quizPackage.nimi)}</h3>
-                    <p>${escapePackageHtml(quizPackage.kuvaus || quizPackage.aihealue || "")}</p>
+                    <div class="package-title-row">
+                        <h3>${escapePackageHtml(quizPackage.nimi)}</h3>
+                        ${completionHtml}
+                    </div>
+                    <p class="package-description">${escapePackageHtml(quizPackage.kuvaus || quizPackage.aihealue || "")}</p>
                     <p>${Number(quizPackage.kysymys_maara)} kysymystä</p>
-                    ${statusHtml}
+                    <div class="package-status-area">${latestAttemptHtml}</div>
                     <span class="topic-arrow" aria-hidden="true">↗</span>
                 </article>`;
             return link;
@@ -142,54 +145,6 @@ async function loadIndexPackages() {
         }
 
         loadIndexPackages();
-
-async function loadIndexPackages() {
-            const grid = document.getElementById("package-grid");
-            
-            try {
-                const response = await fetch("api.php?action=paketit");
-                if (!response.ok) {
-                    throw new Error("Pakettien lataus epäonnistui");
-                }
-
-                const data = await response.json();
-                const packages = data.packages || [];
-                indexPackages = packages;
-                grid.innerHTML = "";
-
-                if (packages.length === 0) {
-                    grid.innerHTML = "<p>Julkaistuja kysymyspaketteja ei löytynyt.</p>";
-                    return;
-                }
-
-                packages.forEach((quizPackage) => {
-                    grid.appendChild(createPackageCard(quizPackage));
-                });
-            } catch (error) {
-                console.error(error);
-                grid.innerHTML = "<p>Kysymyspaketteja ei voitu ladata tietokannasta.</p>";
-            }
-        }
-
-        function escapePackageHtml(value) {
-            const element = document.createElement("span");
-            element.textContent = String(value);
-            return element.innerHTML;
-        }
-
-        function createPackageCard(quizPackage) {
-            const link = document.createElement("a");
-            link.href = `quiz.php?paketti_id=${encodeURIComponent(quizPackage.id)}`;
-            link.innerHTML =
-                `<article class="topic-card">
-                    <span class="topic-icon topic-icon-purple" aria-hidden="true">✦</span>
-                    <h3>${escapePackageHtml(quizPackage.nimi)}</h3>
-                    <p>${escapePackageHtml(quizPackage.kuvaus || quizPackage.aihealue || "")}</p>
-                    <p>${Number(quizPackage.kysymys_maara)} kysymystä</p>
-                    <span class="topic-arrow" aria-hidden="true">↗</span>
-                </article>`;
-            return link;
-        }
 function hakutyhjennys(){
     packageSearchRequestId++;
     document.getElementById("paketti-haku-kenttä").value="";
