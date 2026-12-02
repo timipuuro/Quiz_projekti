@@ -29,24 +29,26 @@ main{
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background-color: rgb(24, 79, 124);
-    background: url('../assets/background_image.jpg');
-    background: linear-gradient(110deg, var(--tausta), #3B164B);
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center;
+        background:
+    radial-gradient(ellipse at 0% 100%, rgba(255, 105, 82, 0.95) 0%, rgba(222, 42, 139, 0.78) 27%, transparent 58%),
+    radial-gradient(ellipse at 0% 0%, rgba(201, 49, 194, 0.95) 0%, rgba(104, 13, 135, 0.72) 38%, transparent 68%),
+    linear-gradient(115deg, #331044 0%, #160c25 42%, #08080d 75%, #140819 100%);
 }
 
 .game-quiz-container{
     width: 40rem;
     height: 30rem;
-    background-color: #2b3035;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-around;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 30px;
+background: rgba(0, 0, 0, 0.19);
+border-radius: 16px;
+box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+backdrop-filter: blur(14.1px);
+-webkit-backdrop-filter: blur(14.1px);
+border: 1px solid rgba(0, 0, 0, 0.88);
+
 }
 
 .package-container{
@@ -72,13 +74,14 @@ main{
     flex: 1 1 0;
     min-height: 10rem;
     padding: 1.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 16px;
-    background-color: #2b3035;
-    color: rgb(167, 176, 196);
     font: inherit;
     cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    background: rgba(0, 0, 0, 0.19);
+    border-radius: 16px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(14.1px);
+    -webkit-backdrop-filter: blur(14.1px);
+    border: 1px solid rgba(0, 0, 0, 0.88);
 
 }
 
@@ -94,6 +97,7 @@ main{
 
 .package-card p{
     margin-top: 0.15rem;
+    color: rgb(238, 209, 255);
 }
 
 .package-card:hover,
@@ -112,7 +116,7 @@ main{
 
 .game-details-container h1{
     font-size: 1.2rem;
-    color:rgb(167, 176, 196);
+    color: #f3e8f5;
 }
 
 .game-question-container{
@@ -121,7 +125,7 @@ main{
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid darkgray;
+    border: 2px solid rgba(238, 119, 220, 0.5);
     border-radius: 25px;
 }
 
@@ -129,7 +133,7 @@ main{
     font-size: 1.1rem;
     text-align: center;
     padding: 3px;
-    color: rgb(167, 176, 196);
+    color: #f3e8f5;
 }
 
 .game-options-container{
@@ -144,7 +148,7 @@ main{
 .game-options-container span{
     width: 45%;
     height: 3rem;
-    border: 2px solid darkgray;
+    border: 2px solid rgba(238, 119, 220, 0.5);
     border-radius: 20px;
     overflow: hidden;
 }
@@ -157,7 +161,7 @@ span label{
     cursor: pointer;
     transition: transform 0.3s;
     font-weight: 600;
-    color: rgb(167, 176, 196);
+    color: #f3e8f5;
 }
 
 span label:hover{
@@ -174,7 +178,7 @@ input[type="radio"] {
 
 
 input[type=radio]:checked ~ .option {
-    background: rgb(102, 0, 150);
+    background: rgba(132, 25, 117, 0.9);
 }
 
 .next-button-container{
@@ -188,14 +192,14 @@ input[type=radio]:checked ~ .option {
     height: 3rem;
     border-radius: 10px;
     background: none;
-    color: rgb(167, 176, 196);
+    color: #f3e8f5;
     font-weight: 600;
-    border: 2px solid rgb(192, 192, 192);
+    border: 2px solid rgba(238, 119, 220, 0.5);
     cursor: pointer;
     outline: none;
 }
 .next-button-container button:hover{
-    background-color: rgb(102, 0, 150);
+    background-color: rgba(132, 25, 117, 0.9);
 }
 
 .modal-container{
@@ -290,11 +294,13 @@ input[type=radio]:checked ~ .option {
 
 .nav-cta {
     padding: 11px 16px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background-color:#2b3035;
-    transition: border-color 160ms ease, background 160ms ease;
-    color:rgb(230, 186, 255);
+       background: rgba(0, 0, 0, 0.19);
+border-radius: 16px;
+box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+backdrop-filter: blur(14.1px);
+-webkit-backdrop-filter: blur(14.1px);
+border: 1px solid rgba(0, 0, 0, 0.88);
+color:rgb(238, 209, 255);
 }
 
 .nav-cta:hover {
