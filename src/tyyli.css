@@ -477,8 +477,13 @@ h3 {
     gap: 15px;
 }
 
+.topic-grid > a {
+    display: block;
+    height: 260px;
+}
+
 .topic-card {
-    min-height: 188px;
+    height: 100%;
     position: relative;
     padding: 22px;
     border: 1px solid var(--border);
@@ -495,6 +500,53 @@ backdrop-filter: blur(0px);
 .topic-card:hover {
     border-color: rgba(75, 42, 97, 0.4);
     transform: translateY(-3px);
+}
+
+#statistics-content {
+    display: grid;
+    gap: 12px;
+}
+
+#statistics-content > h2,
+#student-section > h2 {
+    margin: 0;
+}
+
+#student-section {
+    display: grid;
+    gap: 0;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(49, 20, 61, 0.72);
+}
+
+.table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-wrap th,
+.table-wrap td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.table-wrap th {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.table-wrap tbody tr:last-child td {
+    border-bottom: 0;
 }
 
 .topic-icon {
@@ -526,6 +578,21 @@ backdrop-filter: blur(0px);
     margin-bottom: 7px;
     font-size: 17px;
     letter-spacing: -0.4px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+.topic-card .package-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.topic-card .package-title-row h3 {
+    flex: 1;
+    min-width: 0;
 }
 
 .topic-card p {
@@ -534,6 +601,40 @@ backdrop-filter: blur(0px);
     color: var(--muted);
     font-size: 12px;
     line-height: 1.6;
+}
+
+.topic-card .package-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+.topic-card .package-status {
+    max-width: none;
+    font-weight: 700;
+}
+
+.topic-card .package-status-area {
+    min-height: 46px;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.topic-card .package-status-complete {
+    flex: 0 0 auto;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: rgba(45, 138, 85, 0.18);
+    color: #2d8a55;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.topic-card .package-status-latest {
+    color: #6651a5;
 }
 
 .teacher-panel {

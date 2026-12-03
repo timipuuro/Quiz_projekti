@@ -101,6 +101,19 @@ border: 1px solid rgba(0, 0, 0, 0.88);
     color: #ffffff;
 }
 
+.package-card .package-status{
+    margin-top: 0.75rem;
+    font-weight: 700;
+}
+
+.package-card .package-status-complete{
+    color: #8be0a8;
+}
+
+.package-card .package-status-latest{
+    color: rgb(230, 186, 255);
+}
+
 .package-card:hover,
 .package-card:focus-visible{
     border-color: rgb(230, 186, 255);

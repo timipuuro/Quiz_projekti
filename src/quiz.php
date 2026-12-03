@@ -1,6 +1,12 @@
- <?php
+<?php
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+if (empty($_SESSION['kayttaja_id'])) {
+    header('Location: kirjaudu.php');
+    exit;
+}
 require_once "tietokanta.php";
-
 ?>
  
  <!DOCTYPE html>
