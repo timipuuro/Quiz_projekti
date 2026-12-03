@@ -7,6 +7,146 @@ session_start();
 $teacherActions = ['omat_paketit', 'luo_paketti', 'vaihda_julkisuus', 'poista_paketti'];
 $action = $_GET['action'] ?? '';
 
+if (in_array($action, [
+    'statistiikka',
+    'poista_opiskelija',
+    'poista_suoritus',
+    'poista_kaikki_tilastot'
+], true)) {
+    header('Content-Type: application/json; charset=utf-8');
+
+    try {
+        $kayttaja = haeKirjautunutKayttaja($conn);
+        if ($kayttaja === null) {
+            http_response_code(401);
+            echo json_encode(['virhe' => 'Kirjaudu sisään nähdäksesi tilastot.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $isTeacher = $kayttaja['rooli'] === 'opettaja';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'statistiikka') {
+            if (!isset($_SESSION['csrf_token'])) {
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+            }
+
+            $attemptFilter = $isTeacher ? '' : ' WHERE p.kayttaja_id = ?';
+            $attemptParams = $isTeacher ? [] : [(int)$kayttaja['id']];
+
+            $summaryStmt = $conn->prepare(
+                'SELECT COUNT(p.id) AS suoritukset,
+                        COALESCE(AVG(p.pisteet), 0) AS keskiarvo,
+                        COALESCE(MAX(p.pisteet), 0) AS paras_tulos
+                 FROM pelikerta p' . $attemptFilter
+            );
+            $summaryStmt->execute($attemptParams);
+            $summary = $summaryStmt->fetch();
+
+            $packageStmt = $conn->prepare(
+                'SELECT kp.nimi, COUNT(p.id) AS suoritukset,
+                        AVG(p.pisteet) AS keskiarvo,
+                        MAX(p.pisteet) AS paras_tulos,
+                        MAX(p.alkoi) AS viimeisin
+                 FROM pelikerta p
+                 INNER JOIN kysymyspaketti kp ON kp.id = p.paketti_id' .
+                    ($isTeacher ? '' : ' WHERE p.kayttaja_id = ?') . '
+                 GROUP BY kp.id, kp.nimi
+                 ORDER BY viimeisin DESC'
+            );
+            $packageStmt->execute($attemptParams);
+
+            $attemptStmt = $conn->prepare(
+                'SELECT p.id, p.alkoi, kp.nimi, p.pisteet, k.nimi AS kayttaja
+                 FROM pelikerta p
+                 INNER JOIN kysymyspaketti kp ON kp.id = p.paketti_id
+                 INNER JOIN kayttaja k ON k.id = p.kayttaja_id' .
+                    ($isTeacher ? '' : ' WHERE p.kayttaja_id = ?') . '
+                 ORDER BY p.alkoi DESC, p.id DESC'
+            );
+            $attemptStmt->execute($attemptParams);
+
+            $response = [
+                'rooli' => $kayttaja['rooli'],
+                'csrf_token' => $_SESSION['csrf_token'],
+                'yhteenveto' => $summary,
+                'paketit' => $packageStmt->fetchAll(),
+                'suoritukset' => $attemptStmt->fetchAll()
+            ];
+
+            if ($isTeacher) {
+                $studentStmt = $conn->query(
+                    "SELECT k.id, k.nimi, COUNT(p.id) AS suorituksia, MAX(p.alkoi) AS viimeisin
+                     FROM kayttaja k
+                     LEFT JOIN pelikerta p ON p.kayttaja_id = k.id
+                     WHERE k.rooli = 'opiskelija'
+                     GROUP BY k.id, k.nimi
+                     ORDER BY k.nimi"
+                );
+                $response['opiskelijat'] = $studentStmt->fetchAll();
+            }
+
+            echo json_encode($response, JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if (
+            $_SERVER['REQUEST_METHOD'] !== 'POST'
+            || !$isTeacher
+            || !in_array($action, ['poista_opiskelija', 'poista_suoritus', 'poista_kaikki_tilastot'], true)
+        ) {
+            http_response_code($isTeacher ? 405 : 403);
+            echo json_encode(['virhe' => 'Toimintoa ei sallita.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $csrfToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+        if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $csrfToken)) {
+            http_response_code(403);
+            echo json_encode(['virhe' => 'Pyyntöä ei voitu vahvistaa. Lataa sivu uudelleen.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'poista_opiskelija') {
+            $studentId = (int)($_POST['kayttaja_id'] ?? 0);
+            if ($studentId <= 0) {
+                http_response_code(400);
+                echo json_encode(['virhe' => 'Virheellinen opiskelijan tunniste.'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
+            $deleteStmt = $conn->prepare("DELETE FROM kayttaja WHERE id = ? AND rooli = 'opiskelija'");
+            $deleteStmt->execute([$studentId]);
+        } elseif ($action === 'poista_suoritus') {
+            $attemptId = (int)($_POST['pelikerta_id'] ?? 0);
+            if ($attemptId <= 0) {
+                http_response_code(400);
+                echo json_encode(['virhe' => 'Virheellinen suorituksen tunniste.'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
+            $deleteStmt = $conn->prepare('DELETE FROM pelikerta WHERE id = ?');
+            $deleteStmt->execute([$attemptId]);
+        } else {
+            $deleteStmt = $conn->prepare('DELETE FROM pelikerta');
+            $deleteStmt->execute();
+        }
+
+        if ($action !== 'poista_kaikki_tilastot' && $deleteStmt->rowCount() === 0) {
+            http_response_code(404);
+            echo json_encode(['virhe' => 'Poistettavaa kohdetta ei löytynyt.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        echo json_encode(['poistettu' => true], JSON_UNESCAPED_UNICODE);
+    } catch (Throwable $e) {
+        http_response_code(500);
+        error_log($e->getMessage());
+        echo json_encode(['virhe' => 'Tilastojen käsittely epäonnistui.'], JSON_UNESCAPED_UNICODE);
+    }
+
+    exit;
+}
+
 if (in_array($action, $teacherActions, true)) {
     header('Content-Type: application/json; charset=utf-8');
 
