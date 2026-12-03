@@ -41,7 +41,7 @@ session_start();
                     <p id="best-score">0</p>
                 </article>
             </div>
-
+            
             <section id="student-section" hidden>
                 <h2>Opiskelijat</h2>
                 <div class="table-wrap">

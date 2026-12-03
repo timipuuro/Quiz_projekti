@@ -502,6 +502,53 @@ backdrop-filter: blur(0px);
     transform: translateY(-3px);
 }
 
+#statistics-content {
+    display: grid;
+    gap: 12px;
+}
+
+#statistics-content > h2,
+#student-section > h2 {
+    margin: 0;
+}
+
+#student-section {
+    display: grid;
+    gap: 0;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(49, 20, 61, 0.72);
+}
+
+.table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-wrap th,
+.table-wrap td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.table-wrap th {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.table-wrap tbody tr:last-child td {
+    border-bottom: 0;
+}
+
 .topic-icon {
     width: 36px;
     height: 36px;
