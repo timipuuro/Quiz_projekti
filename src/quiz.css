@@ -88,16 +88,17 @@ border: 1px solid rgba(0, 0, 0, 0.88);
 .package-container > h1{
     width: 100%;
     text-align: center;
+    color:#ffffff;
 }
 
 .package-card h2{
     margin-bottom: 0.75rem;
-    color: rgb(230, 186, 255);
+    color: #ffffff;
 }
 
 .package-card p{
     margin-top: 0.15rem;
-    color: rgb(238, 209, 255);
+    color: #ffffff;
 }
 
 .package-card .package-status{
@@ -129,7 +130,7 @@ border: 1px solid rgba(0, 0, 0, 0.88);
 
 .game-details-container h1{
     font-size: 1.2rem;
-    color: #f3e8f5;
+    color: rgb(255 255 255);
 }
 
 .game-question-container{
@@ -146,7 +147,7 @@ border: 1px solid rgba(0, 0, 0, 0.88);
     font-size: 1.1rem;
     text-align: center;
     padding: 3px;
-    color: #f3e8f5;
+    color: rgb(255 255 255);
 }
 
 .game-options-container{
@@ -236,18 +237,25 @@ input[type=radio]:checked ~ .option {
 .modal-content-container{
     height: 20rem;
     width: 25rem;
-    background-color: rgb(43, 42, 42);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-around;
     border-radius: 25px;
+    background:
+    radial-gradient(ellipse at 0% 100%, rgba(255, 105, 82, 0.95) 0%, rgba(222, 42, 139, 0.78) 27%, transparent 58%),
+    radial-gradient(ellipse at 0% 0%, rgba(201, 49, 194, 0.95) 0%, rgba(104, 13, 135, 0.72) 38%, transparent 68%),
+    linear-gradient(115deg, #331044 0%, #160c25 42%, #08080d 75%, #140819 100%);
+box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+backdrop-filter: blur(10.9px);
+-webkit-backdrop-filter: blur(10.9px);
+border: 1px solid rgba(255, 255, 255, 0.42);
 }
 
 .modal-content-container h1{
     font-size: 1.3rem;
     height: 3rem;
-    color: lightgray;
+    color: rgb(240, 238, 238);
     text-align: center;
 }
 
@@ -261,7 +269,7 @@ input[type=radio]:checked ~ .option {
 }
 
 .grade-details p{
-    color: rgb(110, 118, 138);
+    color: rgb(253 254 255);
     text-align: center;
 }
 
@@ -278,14 +286,14 @@ input[type=radio]:checked ~ .option {
     height: 2rem;
     background: none;
     outline: none;
-    border: 1px solid rgb(110, 118, 138);
+    border: 1px solid rgba(238, 119, 220, 0.5);
     color: white;
     font-size: 1.1rem;
     cursor: pointer;
     border-radius: 20px;
 }
 .modal-button-container button:hover{
-    background-color: rgb(83, 82, 82);
+   background: #6a3580;
 }
 .nav {
     display: flex;
@@ -313,7 +321,7 @@ box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
 backdrop-filter: blur(14.1px);
 -webkit-backdrop-filter: blur(14.1px);
 border: 1px solid rgba(0, 0, 0, 0.88);
-color:rgb(238, 209, 255);
+color:#ffffff;
 }
 
 .nav-cta:hover {

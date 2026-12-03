@@ -187,7 +187,7 @@ function checkForAnswer() {
     //checking if checked radio button is same as answer
     options.forEach((option) => {
         if (option.checked === true && option.value === currentQuestionAnswer) {
-            document.getElementById(correctOption).style.backgroundColor = "green"
+            document.getElementById(correctOption).style.backgroundColor = "#008d00"
             playerScore++ //adding to player's score
             indexNumber++ //adding 1 to index so has to display next question..
             //set to delay question number till when next question loads
@@ -198,8 +198,8 @@ function checkForAnswer() {
 
         else if (option.checked && option.value !== currentQuestionAnswer) {
             const wrongLabelId = option.labels[0].id
-            document.getElementById(wrongLabelId).style.backgroundColor = "red"
-            document.getElementById(correctOption).style.backgroundColor = "green"
+            document.getElementById(wrongLabelId).style.backgroundColor = "#920000"
+            document.getElementById(correctOption).style.backgroundColor = "#008d00"
             wrongAttempt++ //adds 1 to wrong attempts 
             indexNumber++
             //set to delay question number till when next question loads
@@ -261,15 +261,15 @@ async function handleEndGame() {
     // condition check for player remark and remark color
     if (playerScore < averageLimit) {
         remark = "Bad Grades, Keep Practicing."
-        remarkColor = "red"
+        remarkColor = "#ff0000"
     }
     else if (playerScore < passLimit) {
         remark = "Average Grades, You can do better."
-        remarkColor = "orange"
+        remarkColor = "rgb(255 178 63)"
     }
     else {
         remark = "Excellent, Keep the good work going."
-        remarkColor = "green"
+        remarkColor = "rgb(0 211 0)"
     }
     const playerGrade = shuffledQuestions.length
         ? Math.round((playerScore / shuffledQuestions.length) * 100)
